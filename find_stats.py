@@ -102,11 +102,14 @@ def display_songs(heading, songs, all_weeks, min_peak):
         for display in displays:
             song = display.song
             performer = display_performer(song.performer)
+            if display.peak_date.strftime(DATE_STORED_FORMAT) == song.chart_date:
+                event = f'{heading} and peaked at {display.peak_position}.'
+            else:
+                event = (f'{heading} at {song.chart_position}. It peaked at '
+                         f'{display.peak_position} on '
+                         f'{display.peak_date.strftime(DATE_DISPLAY_FORMAT)}.')
             print(f'40 years ago this week, "{song.song}" by {performer} '
-                  f'{heading} at {song.chart_position}. It peaked at '
-                  f'{display.peak_position} on '
-                  f'{display.peak_date.strftime(DATE_DISPLAY_FORMAT)}. #1980s '
-                  f'#MusicHistory #MusicVideo')
+                  f'{event} #1980s #MusicHistory #MusicVideo')
             print(', '.join(display.positions))
             display_performer_history(song.performer, all_weeks)
         print()
@@ -153,4 +156,5 @@ def find_peak(song, all_weeks):
     return display
 
 
-main()
+if __name__ == '__main__':
+    main()
