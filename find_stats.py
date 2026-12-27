@@ -82,8 +82,37 @@ def main():
     find_diffs(100, 40, week_df, prev_week_df, all_weeks)
     find_diffs(40, 10, week_df, prev_week_df, all_weeks)
     find_diffs(10, 1, week_df, prev_week_df, all_weeks)
-    find_diffs(1, 0, week_df, prev_week_df, all_weeks)
-    find_diffs(1, 0, prev_week_df, week_df, all_weeks)
+    display_top_change(week_df, prev_week_df, all_weeks)
+
+
+def display_top_change(week, prev_week, all_weeks):
+    current = week[week['chart_position'] == 1]
+    previous = prev_week[prev_week['chart_position'] == 1]
+    if current.empty or previous.empty:
+        return
+    leader = current.iloc[0]
+    former = previous.iloc[0]
+    if leader.song_id == former.song_id:
+        return
+
+    # Count backwards from last week, excluding any earlier runs at #1.
+    dates = set(all_weeks.loc[(all_weeks['song_id'] == former.song_id) &
+                              (all_weeks['chart_position'] == 1), 'chart_date'])
+    date = datetime.strptime(former.chart_date, DATE_STORED_FORMAT)
+    weeks = 0
+    while date.strftime(DATE_STORED_FORMAT) in dates:
+        weeks += 1
+        date -= timedelta(days=7)
+
+    unit = 'week' if weeks == 1 else 'weeks'
+    print(f'40 years ago this week, "{leader.song}" by '
+          f'{display_performer(leader.performer)} reached the top spot, '
+          f'replacing "{former.song}" by {display_performer(former.performer)} '
+          f'after {weeks} {unit}. #1980s #MusicHistory #MusicVideo')
+    for song in (leader, former):
+        print(', '.join(find_peak(song, all_weeks).positions))
+        display_performer_history(song.performer, all_weeks)
+    print()
 
 
 def display_performer(performer: str) -> str:
@@ -153,4 +182,5 @@ def find_peak(song, all_weeks):
     return display
 
 
-main()
+if __name__ == '__main__':
+    main()
